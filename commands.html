@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commands · BogdanTheGDPlayer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf7ea;--ink:#25221d;--soft:#6b655a;--blue:#3b6cff;--pink:#ff5d8f;--yellow:#ffd93d;--green:#3ec28f;--card:#fffdf5;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--green:#5fd8a9;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--green:#5fd8a9;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;font-size:19px;line-height:1.4;
+background-image:linear-gradient(transparent 31px,color-mix(in srgb,var(--blue) 16%,transparent) 32px);background-size:100% 32px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+h1,h2{font-family:Caveat,"Patrick Hand",cursive;margin:0;line-height:1}
+.sk{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:var(--card);filter:url(#wob);padding:16px 20px}
+nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.pill{display:inline-block;padding:4px 14px;border:2.5px solid var(--ink);border-radius:30px 8px 28px 8px;background:var(--yellow);color:#25221d;text-decoration:none;font-size:18px;transition:transform .15s}
+.pill:hover{transform:rotate(-3deg) scale(1.06)}
+.pill.b{background:var(--blue);color:#fff}
+h1{font-size:clamp(46px,9vw,76px);font-weight:700}
+.tag{font-size:21px;color:var(--soft);margin:10px 0 22px}
+.search{width:100%;font:inherit;padding:10px 16px;border:2.5px solid var(--ink);border-radius:24px 6px 24px 6px;background:var(--card);color:var(--ink);margin-bottom:26px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.cmd:nth-child(odd){transform:rotate(-.7deg)}.cmd:nth-child(even){transform:rotate(.7deg)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.name{font-family:Caveat,cursive;font-size:32px;font-weight:700;color:var(--blue)}
+.lvl{font-size:14px;padding:1px 10px;border:2px solid var(--ink);border-radius:20px 5px 20px 5px;background:var(--green);color:#25221d}
+.desc{margin:0}
+.empty{text-align:center;color:var(--soft);font-size:22px;padding:30px 0;display:none}
+footer{margin-top:50px;text-align:center;font-family:Caveat,cursive;font-size:26px;color:var(--soft)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></svg>
+
+<div class="wrap">
+<nav>
+  <a class="pill" href="/">Back home</a>
+  <a class="pill b" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+</nav>
+
+<h1>Chat commands</h1>
+<p class="tag">Type any of these in Bogdan’s Twitch chat. Here’s what each one does.</p>
+
+<input class="search" id="q" type="search" placeholder="Search commands…" aria-label="Search commands">
+
+<div class="list" id="list"></div>
+<div class="empty" id="empty">No commands match that. Try something else!</div>
+
+<footer>see you in chat</footer>
+</div>
+
+<script>
+var CMDS = [
+  ["!attempts","Shows how many attempts Bogdan has racked up on CraZy III."],
+  ["!birthday","Tells you when Bogdan’s birthday is."],
+  ["!commands","Lists the commands available in chat."],
+  ["!cornyness","Rolls a random cornyness score for you, with a joke to match how high it lands."],
+  ["!discord","Drops the invite link to join Bogdan’s Discord server."],
+  ["!fact","Pulls a random fun fact from a big list."],
+  ["!hardest","Shows the hardest level Bogdan has beaten and how far he’s gotten on CraZy III."],
+  ["!keyboard","Tells you which keyboard Bogdan types and plays on."],
+  ["!meow","Makes the bot meow back at you."],
+  ["!specs","Lists the parts inside Bogdan’s PC: graphics card, processor and memory."]
+];
+var list = document.getElementById("list"), empty = document.getElementById("empty");
+function render(q){
+  q = (q||"").toLowerCase().trim();
+  list.innerHTML = "";
+  var n = 0;
+  CMDS.forEach(function(c){
+    if (q && (c[0]+" "+c[1]).toLowerCase().indexOf(q) < 0) return;
+    n++;
+    var d = document.createElement("div"); d.className = "sk cmd";
+    var top = document.createElement("div"); top.className = "top";
+    var nm = document.createElement("span"); nm.className = "name"; nm.textContent = c[0];
+    var lv = document.createElement("span"); lv.className = "lvl"; lv.textContent = "Everyone";
+    top.appendChild(nm); top.appendChild(lv);
+    var p = document.createElement("p"); p.className = "desc"; p.textContent = c[1];
+    d.appendChild(top); d.appendChild(p); list.appendChild(d);
+  });
+  empty.style.display = n ? "none" : "block";
+}
+document.getElementById("q").addEventListener("input", function(e){ render(e.target.value); });
+render("");
+</script>
+</body>
+</html>
