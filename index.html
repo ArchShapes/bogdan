@@ -1,28 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Under Construction</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #030404;
-      color: #ffffff;
-      font-family: Arial, sans-serif;
-    }
-
-    h1 {
-      font-size: 28px;
-      font-weight: 500;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BogdanTheGDPlayer · Twitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf7ea;--ink:#25221d;--soft:#6b655a;--blue:#3b6cff;--pink:#ff5d8f;--yellow:#ffd93d;--green:#3ec28f;--card:#fffdf5;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--yellow:#ffd93d;--green:#5fd8a9;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--yellow:#ffd93d;--green:#5fd8a9;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;font-size:19px;line-height:1.45;
+background-image:linear-gradient(transparent 31px,color-mix(in srgb,var(--blue) 16%,transparent) 32px);background-size:100% 32px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+h1,h2,h3{font-family:Caveat,"Patrick Hand",cursive;margin:0;line-height:1}
+.sk{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:var(--card);filter:url(#wob);padding:18px}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-bottom:26px}
+.logo{font-family:Caveat,cursive;font-size:30px;font-weight:700;transform:rotate(-2deg)}
+.pill{display:inline-block;padding:4px 14px;border:2.5px solid var(--ink);border-radius:30px 8px 28px 8px;background:var(--yellow);color:#25221d;text-decoration:none;font-size:18px;transition:transform .15s}
+.pill:hover{transform:rotate(-3deg) scale(1.06)}
+.pill.b{background:var(--blue);color:#fff}.pill.p{background:var(--pink);color:#fff}
+.hero{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(46px,9vw,84px);font-weight:700}
+.tag{font-size:22px;color:var(--soft);margin:10px 0 16px}
+.live{display:inline-flex;gap:8px;align-items:center;margin-right:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--pink);border:2px solid var(--ink)}
+.cube{width:100%;max-width:300px;margin:0 auto;display:block}
+.cube .hop{animation:hop 1.6s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-60px) rotate(90deg)}60%{transform:translateY(-60px) rotate(90deg)}90%{transform:translateY(0) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.cube .hop{animation:none}}
+section{margin-top:44px}
+section>h2{font-size:46px;margin-bottom:6px;transform:rotate(-1deg)}
+.sub{color:var(--soft);margin:0 0 16px}
+.games{display:flex;flex-wrap:wrap;gap:12px}
+.games .pill{background:var(--card);color:var(--ink)}
+.games .pill.gd{background:var(--green);color:#25221d;font-weight:700}
+.player{aspect-ratio:16/9;width:100%}
+iframe{width:100%;height:100%;border:0;display:block;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.clip{padding:12px}
+.clip:nth-child(odd){transform:rotate(-.8deg)}.clip:nth-child(even){transform:rotate(.8deg)}
+.clip .v{aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft)}
+.clip .cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:17px}
+.clip button{font:inherit;background:none;border:none;color:var(--pink);cursor:pointer;text-decoration:underline}
+.add{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.add input{flex:1;min-width:220px;font:inherit;padding:8px 14px;border:2.5px solid var(--ink);border-radius:20px 6px 20px 6px;background:var(--card);color:var(--ink)}
+.add button{font:inherit;cursor:pointer}
+.note{font-size:16px;color:var(--soft);margin-top:8px}
+footer{margin-top:50px;text-align:center;font-family:Caveat,cursive;font-size:26px;color:var(--soft)}
+@media (max-width:720px){.hero{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <h1>Under Construction</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></svg>
+
+<div class="wrap">
+<nav>
+  <div>
+    <a class="pill b" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="live"><span class="dot"></span> small streamer</div>
+    <h1>Hi, I’m Bogdan!</h1>
+    <p class="tag">Playing Geometry Dash live on stream &amp; also other games. Kind of a rage quitter, too.</p>
+    <a class="pill p" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Watch live</a>
+    <a class="pill b" href="/commands">Find commands</a>
+  </div>
+</header>
+
+<section>
+  <h2>What I play</h2>
+  <div class="games">
+    <span class="pill gd">Geometry Dash</span>
+    <span class="pill">Other games</span>
+    <span class="pill">Chill variety</span>
+    <span class="pill">Viewer picks</span>
+  </div>
+</section>
+
+<section>
+  <h2 id="status">Offline</h2>
+  <p class="sub" id="substatus">Not streaming right now. Follow so you don’t miss the next one.</p>
+  <div class="sk"><div class="player" id="live"></div></div>
+</section>
+
+<footer>thanks for stopping by, see you in chat</footer>
+</div>
+
+<script>
+var CHANNEL = "bogdanthegdplayer";
+// Fallback used only when Twitch's status feed can't be reached on this host.
+var LIVE_FALLBACK = false;
+var parent = location.hostname || "localhost";
+
+function setStatus(live){
+  document.getElementById("status").textContent = live ? "I’m Live!" : "Offline";
+  document.getElementById("substatus").textContent = live
+    ? "Come say hi in chat, the stream is on right now."
+    : "Not streaming right now. Follow so you don’t miss the next one.";
+}
+function plainFrame(){
+  var f = document.createElement("iframe");
+  f.src = "https://player.twitch.tv/?channel="+CHANNEL+"&parent="+encodeURIComponent(parent)+"&muted=true&autoplay=false";
+  f.allowFullscreen = true; f.setAttribute("title","Twitch player");
+  document.getElementById("live").appendChild(f);
+}
+setStatus(LIVE_FALLBACK);
+
+var s = document.createElement("script");
+s.src = "https://embed.twitch.tv/embed/v1.js";
+s.onload = function(){
+  try {
+    var p = new Twitch.Player("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", muted:true, autoplay:false});
+    p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); });
+    p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); });
+  } catch(e){ plainFrame(); }
+};
+s.onerror = plainFrame;
+document.head.appendChild(s);
+</script>
 </body>
 </html>
