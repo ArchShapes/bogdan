@@ -45,14 +45,13 @@ footer{margin-top:50px;text-align:center;font-family:Caveat,cursive;font-size:26
 </nav>
 
 <h1>Chat commands</h1>
-<p class="tag">Type any of these in Bogdan’s Twitch chat. Here’s what each one does.</p>
 
 <input class="search" id="q" type="search" placeholder="Search commands…" aria-label="Search commands">
 
 <div class="list" id="list"></div>
-<div class="empty" id="empty">No commands match that. Try something else!</div>
+<div class="empty" id="empty">No commands match that.</div>
 
-<footer>see you in chat</footer>
+<footer>Not all commands are shown here.</footer>
 </div>
 
 <script>
@@ -71,6 +70,9 @@ var CMDS = [
   ["!keyboard", "Tells you which keyboard Bogdan types and plays on."],
   ["!meow", "Makes the bot meow back at you."],
   ["!specs", "Lists the parts inside Bogdan’s PC: graphics card, processor and memory."]
+  ["!title", "See what the current title of the stream is."],
+  ["!discordusername", "Find out Bogdan's Discord username."],
+  
 ];
 var list = document.getElementById("list"), empty = document.getElementById("empty");
 function render(q){
