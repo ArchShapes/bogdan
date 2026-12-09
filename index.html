@@ -53,7 +53,8 @@ dialog[open]{animation:pop .15s ease-out}
 @keyframes msgin{from{opacity:0;transform:translateY(6px)}}
 .msg img{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
 .msg .u{font-weight:700}
-.msg a{color:var(--blue2)}.msg .del{color:var(--soft);font-style:italic}
+.msg a{color:var(--blue2)}.msg .del{color:var(--soft)}.msg .mention{font-weight:700}
+.msg.notice{border-left:3px solid #9147ff;background:rgba(145,71,255,.14);padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;font-weight:600}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}}
 .player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .host{position:absolute;inset:0;visibility:hidden}.player.show .host{visibility:visible}
@@ -116,8 +117,8 @@ dialog[open]{animation:pop .15s ease-out}
 </div>
 
 <div class="panel">
-  <div class="ph">Fake Chat</div>
-  <div class="chatbox" id="chat" role="log" aria-label="Fake Chat" aria-live="off"></div>
+  <div class="ph">Example Chat</div>
+  <div class="chatbox" id="chat" role="log" aria-label="Example Chat" aria-live="off"></div>
 </div>
 
 <footer>thanks for stopping by, see you in chat</footer>
@@ -143,10 +144,16 @@ function plainFrame(){
   var f = document.createElement("iframe");
   f.src = "https://player.twitch.tv/?channel="+CHANNEL+"&parent="+encodeURIComponent(parent)+"&muted=true&autoplay=false";
   f.allowFullscreen = true; f.setAttribute("title","Twitch player");
-  pl.classList.add("show"); f.onload = hideLoader;
+  pl.classList.add("show"); f.onload = hideLoader; setTimeout(hideLoader, 3000);
   document.getElementById("live").appendChild(f);
 }
 setStatus(LIVE_FALLBACK);
+// Watchdog: never leave the spinner up. If Twitch hasn't told us live/offline in time, reveal the player anyway.
+setTimeout(function(){
+  if (decided) return;
+  if (!document.querySelector("#live iframe")) plainFrame();   // embed script never produced a player
+  pl.classList.add("show"); hideLoader();
+}, 6000);
 var s = document.createElement("script");
 s.src = "https://embed.twitch.tv/embed/v1.js";
 s.onload = function(){
@@ -157,7 +164,6 @@ s.onload = function(){
       // Twitch's own offline screen is light, so we show our dark card instead and only reveal the player when live.
       p.addEventListener(Twitch.Player.ONLINE, function(){ decided = true; setStatus(true); pl.classList.remove("off"); pl.classList.add("show"); hideLoader(); });
       p.addEventListener(Twitch.Player.OFFLINE, function(){ decided = true; setStatus(false); pl.classList.remove("show"); pl.classList.add("off"); hideLoader(); });
-      setTimeout(function(){ if (!decided){ pl.classList.add("show"); hideLoader(); } }, 5000);
     });
   } catch(e){ plainFrame(); }
 };
@@ -186,31 +192,126 @@ document.head.appendChild(s);
 (function(){
   var box = document.getElementById("chat");
   var BASE = "https://static-cdn.jtvnw.net/badges/v1/";
-  var BADGES = {mod:["3267646d-33f0-4b17-b3df-f923a41db1d0","Moderator"], bot:["3ffa9565-c35b-4cad-800b-041e60659cf2","Chat Bot"]};
-  var HAS = {aoaoao82:["mod"], Zolgomoth:["mod"], Nightbot:["mod","bot"]};
-  var COLORS = {aoaoao82:"#ff8a5b", ilovegdandroblox:"#3d9bff", good_morning_everyone:"#2ee6a0", Zolgomoth:"#e8b43a", dudedoesswords:"#a6d84a", "[MOD] bjoeuiii_":"#ff6fb0", Nightbot:"#b48cff"};
-  // [user, message, wait in ms before it appears]
+  var BADGES = {
+    mod: ["3267646d-33f0-4b17-b3df-f923a41db1d0", "Moderator"],
+    lead: ["3267646d-33f0-4b17-b3df-f923a41db1d0", "Lead Moderator"],
+    bot: ["3ffa9565-c35b-4cad-800b-041e60659cf2", "Chat Bot"]
+  };
+  var HAS = {
+    aoaoao82: ["mod"],
+    Zolgomoth: ["mod"],
+    Nightbot: ["mod", "bot"],
+    bjoeuiii_: ["mod"],
+    NOAoas: ["lead"]
+  };
+  var COLORS = {
+    aoaoao82: "#ff8a5b",
+    ilovegdandroblox: "#3d9bff",
+    good_morning_everyone: "#2ee6a0",
+    Zolgomoth: "#e8b43a",
+    dudedoesswords: "#a6d84a",
+    bjoeuiii_: "#ff6fb0",
+    Nightbot: "#b48cff",
+    NOAoas: "#00c8ff",
+    mochi_beans: "#ff7eb6",
+    lilkrabby: "#ff5a4d",
+    dashmaster77: "#5be37d",
+    pixelpenguin: "#4fd1ff",
+    tofu_enjoyer: "#f2d16b",
+    nova_gd: "#9b7bff",
+    cheesecake88: "#ff9e3d",
+    ghostly_jim: "#8fd3c5",
+    sweetcorn_: "#e8e04a",
+    gdfanboy2009: "#ff6bd5",
+    xX_rayzor_Xx: "#6aa9ff",
+    jeff_the_gd: "#c4a1ff"
+  };
+
+  // [user, message, mode]
+  // mode: "spam" = fast copy-paste burst, "fast" = rapid raid reaction from incoming viewers, omitted = normal typing.
+  // Message delay is calculated dynamically from character length so longer replies take realistic typing time.
   var SCRIPT = [
-    ["aoaoao82", "damn", 600],
-    ["ilovegdandroblox", "fym dog \ud83d\ude2d", 2200],
-    ["good_morning_everyone", "good morning", 1800],
-    ["Zolgomoth", "can u play it rn?", 2600],
-    ["dudedoesswords", "why am i not mod anymore bogggy", 2400],
-    ["aoaoao82", "check dc", 2000],
-    ["aoaoao82", "!commands", 2200],
-    ["Nightbot", "To find a list of commands, visit this website: https://bogdanthegdplayer.pages.dev/commands", 1200],
-    ["[MOD] bjoeuiii_", "hi", 2800],
-    ["aoaoao82", "hi kutkat", 1800],
-    ["[MOD] bjoeuiii_", "i've seen u somewhere @aoaoao82", 2400],
-    ["aoaoao82", "@[MOD] bjoeuiii_ yea i kinda remember u lol", 2800],
-    ["[MOD] bjoeuiii_", "u use bogchat too??? lmaoo", 2200],
-    ["Zolgomoth", "anyone without bogchat is a chud", 2600],
-    ["[MOD] bjoeuiii_", "idk if i agree lol", 2000],
-    ["aoaoao82", "bye", 2200],
-    ["[MOD] bjoeuiii_", "bye lol", 1800]
+    ["aoaoao82", "damn"],
+    ["ilovegdandroblox", "fym dog \ud83d\ude2d"],
+    ["good_morning_everyone", "good morning", "spam"],
+    ["good_morning_everyone", "good morning everyone", "spam"],
+    ["dudedoesswords", "who is this guy"],
+    ["good_morning_everyone", "GOOD MORNING EVERYONE", "spam"],
+    ["good_morning_everyone", "goood morninggg everyone", "spam"],
+    ["ilovegdandroblox", "bro is spamming lmao"],
+    ["good_morning_everyone", "good morning everyone!!", "spam"],
+    ["Zolgomoth", "@good_morning_everyone Stop spamming, we get it!"],
+    ["good_morning_everyone", "GOOD MORNING CHAT good morning", "spam"],
+    ["aoaoao82", "lol"],
+    ["good_morning_everyone", "good morning everyone good morning everyone", "spam"],
+    ["Zolgomoth", "can u play it rn?"],
+    ["dudedoesswords", "why am i not mod anymore bogggy"],
+    ["aoaoao82", "check dc"],
+    ["ilovegdandroblox", "where is the dc link"],
+    ["aoaoao82", "!commands"],
+    ["Nightbot", "@aoaoao82 To find a list of commands, visit this website: https://bogdanthegdplayer.pages.dev/commands"],
+    ["bjoeuiii_", "hi"],
+    ["aoaoao82", "hi bjeoui"],
+    ["ilovegdandroblox", "yo new guy"],
+    ["bjoeuiii_", "i've seen u somewhere @aoaoao82"],
+    ["aoaoao82", "@bjoeuiii_ yea i kinda remember u lol"],
+    ["bjoeuiii_", "u use bogchat too??? lmaoo"],
+    ["Zolgomoth", "anyone without bogchat is a chud"],
+    ["bjoeuiii_", "idk if i agree lol"],
+    ["dudedoesswords", "same honestly"],
+    ["aoaoao82", "bye"],
+    ["bjoeuiii_", "bye lol"],
+    // ---- Raid from NOAoas (Lead Moderator)
+    ["NOAoas", "chat we are raiding bogdan, go say hi and be nice"],
+    ["__raid__", "52 raiders from NOAoas have joined!"],
+    ["mochi_beans", "W RAIDDD YOO", "fast"],
+    ["lilkrabby", "RAIDDDD", "fast"],
+    ["dashmaster77", "W RAID", "fast"],
+    ["pixelpenguin", "YOOOO RAID", "fast"],
+    ["tofu_enjoyer", "RAIDDDDDD", "fast"],
+    ["nova_gd", "W RAIDDD", "fast"],
+    ["cheesecake88", "LETS GOOOO RAID", "fast"],
+    ["ghostly_jim", "W NOAoas", "fast"],
+    ["sweetcorn_", "RAID RAID RAID", "fast"],
+    ["gdfanboy2009", "YO W RAIDDDD", "fast"],
+    ["xX_rayzor_Xx", "RAIDDDDDDD", "fast"],
+    ["mochi_beans", "hi bogdan!!", "fast"],
+    ["lilkrabby", "W RAID YOOOO", "fast"],
+    ["jeff_the_gd", "first time here, hi", "fast"],
+    ["nova_gd", "YOOOO", "fast"],
+    ["pixelpenguin", "W RAIDDDD YOO", "fast"],
+    ["dashmaster77", "HIII", "fast"],
+    ["aoaoao82", "welcome raiders!! type !commands to see what the bot can do"],
+    ["tofu_enjoyer", "W STREAMER", "fast"],
+    ["cheesecake88", "RAIDDDD", "fast"],
+    ["NOAoas", "have fun guys, bogdan is a good one"],
+    ["sweetcorn_", "W RAIDDD", "fast"],
+    ["gdfanboy2009", "hi chat", "fast"]
   ];
+
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+
+  // Delay scales with message length so longer messages/replies take realistic human typing time
+  // rather than appearing in 1 second.
+  function delayFor(row){
+    var u = row[0], len = row[1].length, mode = row[2];
+    if (u === "Nightbot") return 850;
+    if (u === "__raid__") return 1400;
+    if (mode === "fast") return Math.round(240 + len * 26 + rnd(0, 220));
+    if (mode === "spam") return Math.round(520 + len * 36 + rnd(0, 140));
+    // Normal human reaction + ~105ms per character (e.g., 4 chars ≈ 1.5s, 35 chars ≈ 4.8s, 60+ chars ≈ 7.2s)
+    return Math.round(Math.min(7500, 1050 + len * 105 + rnd(0, 450)));
+  }
+
+  var LAST_SPAM = -1;
+  SCRIPT.forEach(function(r, n){ if (r[0] === "good_morning_everyone") LAST_SPAM = n; });
+
   function add(user, text){
     var m = document.createElement("div"); m.className = "msg";
+    if (user === "__raid__"){
+      m.className = "msg notice"; m.textContent = text; box.appendChild(m); box.scrollTop = box.scrollHeight;
+      return m;
+    }
     (HAS[user] || []).forEach(function(k){
       var id = BADGES[k][0], img = document.createElement("img");
       img.src = BASE + id + "/1"; img.srcset = BASE + id + "/1 1x, " + BASE + id + "/2 2x, " + BASE + id + "/3 4x";
@@ -221,22 +322,36 @@ document.head.appendChild(s);
     var c = document.createElement("span"); c.appendChild(document.createTextNode(": "));
     text.split(/(https?:\/\/\S+)/).forEach(function(part){
       if (/^https?:\/\//.test(part)){ var a = document.createElement("a"); a.href = part; a.textContent = part; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); }
-      else if (part) c.appendChild(document.createTextNode(part));
+      else if (part) part.split(/(@\w+)/).forEach(function(bit){
+        if (!bit) return;
+        var who = bit.charAt(0) === "@" ? bit.slice(1) : null;
+        if (who && COLORS[who]){ var mn = document.createElement("span"); mn.className = "mention"; mn.style.color = COLORS[who]; mn.textContent = bit; c.appendChild(mn); }
+        else c.appendChild(document.createTextNode(bit));
+      });
     });
     m.appendChild(u); m.appendChild(c); box.appendChild(m);
     box.scrollTop = box.scrollHeight;
     return c;
   }
+
+  var spam = [];
   function step(i){
-    if (i >= SCRIPT.length) return;           // chat just stops here
+    if (i >= SCRIPT.length) return;
     setTimeout(function(){
       var row = SCRIPT[i], c = add(row[0], row[1]);
       if (row[0] === "good_morning_everyone"){
-        setTimeout(function(){ c.textContent = ": "; var d = document.createElement("span"); d.className = "del"; d.textContent = "message deleted by a moderator."; c.appendChild(d); }, 7000);
+        spam.push(c);
+        if (i === LAST_SPAM){
+          var batch = spam; spam = [];
+          batch.forEach(function(el){
+            setTimeout(function(){ el.textContent = ": "; var d = document.createElement("span"); d.className = "del"; d.textContent = "message deleted by a moderator."; el.appendChild(d); }, 1800);
+          });
+        }
       }
       step(i + 1);
-    }, SCRIPT[i][2]);
+    }, delayFor(SCRIPT[i]));
   }
+
   var started = false;
   function start(){ if (started) return; started = true; step(0); }
   if ("IntersectionObserver" in window){
