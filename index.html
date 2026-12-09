@@ -35,11 +35,26 @@ h1{font-size:28px;font-weight:700;margin:0 0 4px}
 .badge.live{background:rgba(47,191,113,.16);color:var(--green)}
 .badge.ok{background:rgba(248,191,199,.16);color:var(--blue2)}
 footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
-@media (max-width:560px){.top .btn{display:none}}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:0;width:calc(100% - 32px);max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog[open]{animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.dh{background:var(--head);border-bottom:1px solid var(--line);padding:14px 20px;font-weight:600;font-size:18px}
+.db{padding:18px 20px;margin:0}.db p{margin:0 0 20px}
+.da,.row2{display:flex;gap:10px;flex-wrap:wrap}.da{justify-content:flex-end}
+.btn{cursor:pointer;font-family:inherit}.top .btn{margin-left:6px}
+@media (max-width:560px){.top .btn.tw{display:none}.top .in{padding:0 12px}.top .btn{padding:7px 12px}.brand{margin-right:4px}}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tag{transition:transform .15s,border-color .15s;cursor:default;padding:4px 12px;border-radius:6px;background:var(--head);border:1px solid var(--line);font-size:15px}
 .tag:hover{transform:translateY(-3px) rotate(-1.5deg);border-color:var(--blue)}.tag.gd{background:rgba(248,191,199,.16);border-color:var(--blue);color:var(--blue2)}
-.pb a{font-weight:600;border-bottom:2px solid transparent}.pb a:hover{text-decoration:none;border-bottom-color:var(--blue)}.player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
+.pb a{font-weight:600;border-bottom:2px solid transparent}.pb a:hover{text-decoration:none;border-bottom-color:var(--blue)}.chatbox{height:340px;overflow-y:auto;padding:10px 16px;font-size:14px;line-height:1.5;background:var(--bg)}
+.msg{padding:3px 0;word-break:break-word;animation:msgin .2s ease-out}
+@keyframes msgin{from{opacity:0;transform:translateY(6px)}}
+.msg img{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
+.msg .u{font-weight:700}
+.msg a{color:var(--blue2)}.msg .del{color:var(--soft);font-style:italic}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}}
+.player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .player iframe{width:100%;height:100%;border:0;display:block}
 .loader{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bar);color:var(--soft);font-size:14px;transition:opacity .25s}
 .loader.done{opacity:0;pointer-events:none}
@@ -53,8 +68,10 @@ footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
   <a class="brand" href="/"><span class="logo"><img src="/pfp.png" alt="" onerror="this.remove()">B</span>Bogdan</a>
   <a class="l on" href="/">Home</a><a class="l " href="/commands">Commands</a>
   <span class="sp"></span>
-  <a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+  <a class="btn tw" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+  <a class="btn js-donate" href="https://www.donationalerts.com/r/bogdanthegdplayer" target="_blank" rel="noopener">Donate</a>
 </div></header>
+<dialog id="donateDlg" aria-labelledby="dt"><div class="dh" id="dt">Hold on, I'm not live!</div><div class="db"><p>Are you sure you would like to donate right now?</p><div class="da"><button type="button" class="btn ghost" id="dCancel" autofocus>Cancel</button><button type="button" class="btn" id="dYes">Yes</button></div></div></dialog>
 <div class="wrap">
 <h1>Hi, I’m Bogdan!</h1>
 <p class="lead">Playing Geometry Dash live on stream &amp; also other games. Kind of a rage quitter, too.</p>
@@ -71,8 +88,21 @@ footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
 </div>
 
 <div class="panel">
+  <div class="ph">Discord</div>
+  <div class="pb">
+    <p style="margin:0 0 16px">Join the Discord server to hang out with Bogdan and the community.</p>
+    <div class="row2"><a class="btn" href="https://discord.gg/UpEUu4twJR" target="_blank" rel="noopener">Join Discord</a><a class="btn ghost js-donate" href="https://www.donationalerts.com/r/bogdanthegdplayer" target="_blank" rel="noopener">Donate</a></div>
+  </div>
+</div>
+
+<div class="panel">
   <div class="ph">Chat commands</div>
   <div class="pb">Type <b>!</b> commands in chat to talk to the bot. <a href="/commands">See the full list</a></div>
+</div>
+
+<div class="panel">
+  <div class="ph">Fake Chat</div>
+  <div class="chatbox" id="chat" role="log" aria-label="Fake Chat" aria-live="off"></div>
 </div>
 
 <footer>thanks for stopping by, see you in chat</footer>
@@ -85,6 +115,7 @@ var parent = location.hostname || "localhost";
 var loader = document.getElementById("loader");
 function hideLoader(){ loader.classList.add("done"); }
 function setStatus(live){
+  window.isLive = !!live;
   document.getElementById("status").textContent = live ? "I’m Live!" : "Offline";
   var b = document.getElementById("badge");
   b.textContent = live ? "Live" : "Offline";
@@ -105,14 +136,97 @@ var s = document.createElement("script");
 s.src = "https://embed.twitch.tv/embed/v1.js";
 s.onload = function(){
   try {
-    var p = new Twitch.Player("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", muted:true, autoplay:false});
-    p.addEventListener(Twitch.Player.READY, hideLoader);
-    p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); hideLoader(); });
-    p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); hideLoader(); });
+    var emb = new Twitch.Embed("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", layout:"video", theme:"dark", muted:true, autoplay:false});
+    emb.addEventListener(Twitch.Embed.VIDEO_READY, function(){
+      hideLoader();
+      var p = emb.getPlayer();
+      p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); });
+      p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); });
+    });
   } catch(e){ plainFrame(); }
 };
 s.onerror = plainFrame;
 document.head.appendChild(s);
+</script>
+<script>
+(function(){
+  var DONATE = "https://www.donationalerts.com/r/bogdanthegdplayer";
+  var dlg = document.getElementById("donateDlg");
+  var yes = document.getElementById("dYes"), no = document.getElementById("dCancel");
+  document.querySelectorAll(".js-donate").forEach(function(a){
+    a.addEventListener("click", function(e){
+      if (window.isLive) return;
+      e.preventDefault();
+      if (dlg.showModal) dlg.showModal();
+      else if (confirm("Hold on, I'm not live! Are you sure you would like to donate right now?")) window.open(DONATE, "_blank", "noopener");
+    });
+  });
+  yes.addEventListener("click", function(){ window.open(DONATE, "_blank", "noopener"); dlg.close(); });
+  no.addEventListener("click", function(){ dlg.close(); });
+  dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+})();
+</script>
+<script>
+(function(){
+  var box = document.getElementById("chat");
+  var BASE = "https://static-cdn.jtvnw.net/badges/v1/";
+  var BADGES = {mod:["3267646d-33f0-4b17-b3df-f923a41db1d0","Moderator"], bot:["3ffa9565-c35b-4cad-800b-041e60659cf2","Chat Bot"]};
+  var HAS = {aoaoao82:["mod"], Zolgomoth:["mod"], Nightbot:["mod","bot"]};
+  var COLORS = {aoaoao82:"#ff8a5b", ilovegdandroblox:"#3d9bff", good_morning_everyone:"#2ee6a0", Zolgomoth:"#e8b43a", dudedoesswords:"#a6d84a", kutkat5:"#ff6fb0", Nightbot:"#b48cff"};
+  // [user, message, wait in ms before it appears]
+  var SCRIPT = [
+    ["aoaoao82", "damn", 600],
+    ["ilovegdandroblox", "fym dog \ud83d\ude2d", 2200],
+    ["good_morning_everyone", "good morning", 1800],
+    ["Zolgomoth", "can u play it rn?", 2600],
+    ["dudedoesswords", "why am i not mod anymore bogggy", 2400],
+    ["aoaoao82", "check dc", 2000],
+    ["aoaoao82", "!commands", 2200],
+    ["Nightbot", "To find a list of commands, visit this website: https://bogdanthegdplayer.pages.dev/commands", 1200],
+    ["kutkat5", "hi", 2800],
+    ["aoaoao82", "hi kutkat", 1800],
+    ["kutkat5", "i've seen u somewhere @aoaoao82", 2400],
+    ["aoaoao82", "@kutkat5 yea i kinda remember u lol", 2800],
+    ["kutkat5", "u use bogchat too??? lmaoo", 2200],
+    ["Zolgomoth", "anyone without bogchat is a chud", 2600],
+    ["kutkat5", "idk if i agree lol", 2000],
+    ["aoaoao82", "bye", 2200],
+    ["kutkat5", "bye lol", 1800]
+  ];
+  function add(user, text){
+    var m = document.createElement("div"); m.className = "msg";
+    (HAS[user] || []).forEach(function(k){
+      var id = BADGES[k][0], img = document.createElement("img");
+      img.src = BASE + id + "/1"; img.srcset = BASE + id + "/1 1x, " + BASE + id + "/2 2x, " + BASE + id + "/3 4x";
+      img.alt = BADGES[k][1]; img.title = BADGES[k][1]; img.referrerPolicy = "no-referrer";
+      m.appendChild(img);
+    });
+    var u = document.createElement("span"); u.className = "u"; u.style.color = COLORS[user]; u.textContent = user;
+    var c = document.createElement("span"); c.appendChild(document.createTextNode(": "));
+    text.split(/(https?:\/\/\S+)/).forEach(function(part){
+      if (/^https?:\/\//.test(part)){ var a = document.createElement("a"); a.href = part; a.textContent = part; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); }
+      else if (part) c.appendChild(document.createTextNode(part));
+    });
+    m.appendChild(u); m.appendChild(c); box.appendChild(m);
+    box.scrollTop = box.scrollHeight;
+    return c;
+  }
+  function step(i){
+    if (i >= SCRIPT.length) return;           // chat just stops here
+    setTimeout(function(){
+      var row = SCRIPT[i], c = add(row[0], row[1]);
+      if (row[0] === "good_morning_everyone"){
+        setTimeout(function(){ c.textContent = ": "; var d = document.createElement("span"); d.className = "del"; d.textContent = "message deleted by a moderator."; c.appendChild(d); }, 7000);
+      }
+      step(i + 1);
+    }, SCRIPT[i][2]);
+  }
+  var started = false;
+  function start(){ if (started) return; started = true; step(0); }
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(es, o){ if (es[0].isIntersecting){ start(); o.disconnect(); } }, {threshold:0.3}).observe(box);
+  } else start();
+})();
 </script>
 </body>
 </html>
