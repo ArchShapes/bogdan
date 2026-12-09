@@ -36,7 +36,6 @@ h1{font-size:28px;font-weight:700;margin:0 0 4px}
 .badge.live{background:rgba(47,191,113,.16);color:var(--green)}
 .badge.ok{background:rgba(248,191,199,.16);color:var(--blue2)}
 footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
-.btn.mbtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--panel);margin:0}.btn.mbtn:hover{background:var(--head)}
 dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:0;width:calc(100% - 32px);max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog[open]{animation:pop .15s ease-out}
@@ -78,7 +77,6 @@ dialog[open]{animation:pop .15s ease-out}
   <a class="btn js-donate" href="https://www.donationalerts.com/r/bogdanthegdplayer" target="_blank" rel="noopener">Donate</a>
 </div></header>
 <dialog id="donateDlg" aria-labelledby="dt"><div class="dh" id="dt">Hold on, I'm not live!</div><div class="db"><p>Are you sure you would like to donate right now?</p><div class="da"><button type="button" class="btn ghost" id="dCancel" autofocus>Cancel</button><button type="button" class="btn" id="dYes">Yes</button></div></div></dialog>
-<button class="btn ghost mbtn" id="musicBtn" type="button" aria-pressed="false">Music: Off</button>
 <div class="wrap">
 <h1>Hi, I’m Bogdan!</h1>
 <p class="lead">Playing Geometry Dash live on stream &amp; also other games. Kind of a rage quitter, too.</p>
@@ -261,92 +259,6 @@ document.head.appendChild(s);
     } catch(e){}
   };
   img.src = "/pfp.png";
-})();
-</script>
-<script>
-// Background music: an original chiptune loop made live with the Web Audio API (no audio file needed).
-(function(){
-  var AC = window.AudioContext || window.webkitAudioContext, btn = document.getElementById("musicBtn");
-  if (!AC){ btn.style.display = "none"; return; }
-  var ctx, master, comp, timer, playing = false, step = 0, nextT = 0, armed = true;
-  var BPM = 132, SPS = 60 / BPM / 4, VOL = 0.32;
-  var CH = [[57,60,64],[53,57,60],[48,52,55],[55,59,62]], ROOT = [45,41,48,43], LEAD = [0,2,4,7,4,2];
-  function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-  function tone(type, m, t, dur, vol){
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = hz(m);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
-  }
-  function kick(t){
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.18);
-  }
-  var nbuf;
-  function noise(t, dur, vol, hp){
-    if (!nbuf){ nbuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); var d = nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nbuf; f.type = "highpass"; f.frequency.value = hp;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
-  }
-  function play(s, t){
-    var bar = Math.floor(s / 16) % 8, i = s % 16, c = CH[bar % 4], r = ROOT[bar % 4], second = bar >= 4;
-    if (i % 4 === 0) kick(t);
-    if (i === 4 || i === 12) noise(t, 0.12, 0.16, 1800);
-    if (i % 2 === 1) noise(t, 0.04, 0.05, 7000);
-    if (i % 2 === 0) tone("sawtooth", r + (i % 8 === 6 ? 12 : 0), t, SPS * 1.7, 0.17);
-    var arp = [0,1,2,1][i % 4];
-    tone("square", c[arp] + (second ? 24 : 12), t, SPS * 0.85, 0.045);
-    if (second && i % 4 === 0) tone("square", c[0] + 24 + LEAD[(bar * 4 + i / 4) % LEAD.length], t, SPS * 3.2, 0.06);
-  }
-  function loop(){
-    while (nextT < ctx.currentTime + 0.25){ play(step, nextT); nextT += SPS; step++; }
-    timer = setTimeout(loop, 60);
-  }
-  function save(on){ try { localStorage.setItem("bgm", on ? "on" : "off"); } catch(e){} }
-  function ui(){ btn.textContent = "Music: " + (playing ? "On" : "Off"); btn.setAttribute("aria-pressed", playing ? "true" : "false"); btn.title = playing ? "Turn the music off" : "Turn the music on"; }
-  function startSynth(){
-    if (!ctx){
-      ctx = new AC(); master = ctx.createGain(); comp = ctx.createDynamicsCompressor();
-      master.connect(comp); comp.connect(ctx.destination);
-    }
-    ctx.resume();
-    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(VOL, ctx.currentTime + 1.2);
-    nextT = ctx.currentTime + 0.08; clearTimeout(timer); loop(); playing = true; ui();
-  }
-  function stopSynth(){
-    if (!ctx) return;
-    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
-    setTimeout(function(){ if (!playing){ clearTimeout(timer); ctx.suspend(); } }, 350);
-    playing = false; ui();
-  }
-  // If you add your own audio file at /limbo.mp3 it plays instead of the built-in loop.
-  var track = new Audio("/limbo.mp3"), useTrack = false;
-  track.loop = true; track.volume = 0.6; track.preload = "auto";
-  function start(){
-    var p = track.play();
-    if (p && p.then) p.then(function(){ useTrack = true; playing = true; ui(); }).catch(function(){ useTrack = false; startSynth(); });
-    else startSynth();
-  }
-  function stop(){ if (useTrack){ track.pause(); playing = false; ui(); } else stopSynth(); }
-  btn.addEventListener("click", function(){ armed = false; if (playing){ stop(); save(false); } else { start(); save(true); } });
-  // Browsers only allow sound after a click or key press, so start on the first one (unless the music was turned off before).
-  var off = false; try { off = localStorage.getItem("bgm") === "off"; } catch(e){}
-  function first(e){
-    if (btn.contains(e.target)) return;
-    document.removeEventListener("pointerdown", first, true); document.removeEventListener("keydown", first, true);
-    if (armed && !off) start();
-  }
-  if (!off){ document.addEventListener("pointerdown", first, true); document.addEventListener("keydown", first, true); }
-  document.addEventListener("visibilitychange", function(){
-    if (!playing) return;
-    if (useTrack){ if (document.hidden) track.pause(); else track.play(); return; }
-    if (document.hidden) ctx.suspend(); else ctx.resume();
-  });
-  ui();
 })();
 </script>
 </body>
