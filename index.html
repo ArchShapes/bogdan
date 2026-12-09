@@ -4,103 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bogdan · Twitch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fbf7ea;--ink:#25221d;--soft:#6b655a;--blue:#3b6cff;--pink:#ff5d8f;--yellow:#ffd93d;--green:#3ec28f;--card:#fffdf5;
-color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--yellow:#ffd93d;--green:#5fd8a9;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--yellow:#ffd93d;--green:#5fd8a9;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#16181c;--bar:#0f1114;--panel:#1f2227;--head:#262a30;--line:#31363e;--fg:#e8ebf0;--soft:#9aa3b0;--blue:#F8BFC7;--blue2:#fbd5da;--green:#2fbf71;--red:#ef5350;color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;font-size:19px;line-height:1.45;
-background-image:linear-gradient(transparent 31px,color-mix(in srgb,var(--blue) 16%,transparent) 32px);background-size:100% 32px}
-.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
-h1,h2,h3{font-family:Caveat,"Patrick Hand",cursive;margin:0;line-height:1}
-.sk{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:var(--card);filter:url(#wob);padding:18px}
-nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-bottom:26px}
-.logo{font-family:Caveat,cursive;font-size:30px;font-weight:700;transform:rotate(-2deg)}
-.pill{display:inline-block;padding:4px 14px;border:2.5px solid var(--ink);border-radius:30px 8px 28px 8px;background:var(--yellow);color:#25221d;text-decoration:none;font-size:18px;transition:transform .15s}
-.pill:hover{transform:rotate(-3deg) scale(1.06)}
-.pill.b{background:var(--blue);color:#fff}.pill.p{background:var(--pink);color:#fff}
-.hero{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
-.hero h1{font-size:clamp(46px,9vw,84px);font-weight:700}
-.tag{font-size:22px;color:var(--soft);margin:10px 0 16px}
-.live{display:inline-flex;gap:8px;align-items:center;margin-right:6px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--pink);border:2px solid var(--ink)}
-.cube{width:100%;max-width:300px;margin:0 auto;display:block}
-.cube .hop{animation:hop 1.6s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
-@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-60px) rotate(90deg)}60%{transform:translateY(-60px) rotate(90deg)}90%{transform:translateY(0) rotate(180deg)}}
-@media (prefers-reduced-motion:reduce){.cube .hop{animation:none}}
-section{margin-top:44px}
-section>h2{font-size:46px;margin-bottom:6px;transform:rotate(-1deg)}
-.sub{color:var(--soft);margin:0 0 16px}
-.games{display:flex;flex-wrap:wrap;gap:12px}
-.games .pill{background:var(--card);color:var(--ink)}
-.games .pill.gd{background:var(--green);color:#25221d;font-weight:700}
-.player{aspect-ratio:16/9;width:100%}
-iframe{width:100%;height:100%;border:0;display:block;border-radius:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
-.clip{padding:12px}
-.clip:nth-child(odd){transform:rotate(-.8deg)}.clip:nth-child(even){transform:rotate(.8deg)}
-.clip .v{aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft)}
-.clip .cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:17px}
-.clip button{font:inherit;background:none;border:none;color:var(--pink);cursor:pointer;text-decoration:underline}
-.add{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
-.add input{flex:1;min-width:220px;font:inherit;padding:8px 14px;border:2.5px solid var(--ink);border-radius:20px 6px 20px 6px;background:var(--card);color:var(--ink)}
-.add button{font:inherit;cursor:pointer}
-.note{font-size:16px;color:var(--soft);margin-top:8px}
-footer{margin-top:50px;text-align:center;font-family:Caveat,cursive;font-size:26px;color:var(--soft)}
-@media (max-width:720px){.hero{grid-template-columns:1fr}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 Lexend,system-ui,sans-serif}
+a{color:var(--blue2);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.top{background:var(--bar);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:1000px;margin:0 auto;padding:0 18px;height:56px;display:flex;align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--fg);margin-right:18px}
+.brand:hover{text-decoration:none}
+.logo{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--blue);display:grid;place-items:center;font-size:16px;font-weight:700;color:#2b1418;transition:transform .2s}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.top a.l{transition:color .15s,border-color .15s;color:var(--soft);padding:17px 12px;font-weight:600;border-bottom:2px solid transparent}
+.top a.l:hover,.top a.l.on{color:var(--fg);text-decoration:none;border-bottom-color:var(--blue)}
+.sp{flex:1}
+.btn{display:inline-block;background:var(--blue);color:#2b1418;font-weight:600;padding:8px 16px;border-radius:6px;border:0;font-size:15px;transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{background:var(--blue2);text-decoration:none;transform:translateY(-2px);box-shadow:0 4px 0 rgba(248,191,199,.35)}.btn:active{transform:translateY(0);box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.ghost:hover{background:var(--head)}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px calc(48px + env(safe-area-inset-bottom,0px))}
+h1{font-size:28px;font-weight:700;margin:0 0 4px}
+.lead{color:var(--soft);margin:0 0 24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:20px;overflow:hidden;transition:border-color .2s}.panel:hover{border-color:#4b525d}
+.ph{background:var(--head);border-bottom:1px solid var(--line);padding:12px 18px;font-weight:600;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pb{padding:18px}
+.badge{font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--soft)}
+.badge.live{background:rgba(47,191,113,.16);color:var(--green)}
+.badge.ok{background:rgba(248,191,199,.16);color:var(--blue2)}
+footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
+@media (max-width:560px){.top .btn{display:none}}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{transition:transform .15s,border-color .15s;cursor:default;padding:4px 12px;border-radius:6px;background:var(--head);border:1px solid var(--line);font-size:15px}
+.tag:hover{transform:translateY(-3px) rotate(-1.5deg);border-color:var(--blue)}.tag.gd{background:rgba(248,191,199,.16);border-color:var(--blue);color:var(--blue2)}
+.pb a{font-weight:600;border-bottom:2px solid transparent}.pb a:hover{text-decoration:none;border-bottom-color:var(--blue)}.player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.loader{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bar);color:var(--soft);font-size:14px;transition:opacity .25s}
+.loader.done{opacity:0;pointer-events:none}
+.ring{width:48px;height:48px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation-duration:3s}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></svg>
-
+<header class="top"><div class="in">
+  <a class="brand" href="/"><span class="logo"><img src="/pfp.png" alt="" onerror="this.remove()">B</span>Bogdan</a>
+  <a class="l on" href="/">Home</a><a class="l " href="/commands">Commands</a>
+  <span class="sp"></span>
+  <a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+</div></header>
 <div class="wrap">
-<nav>
-  <div>
-    <a class="pill b" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
-  </div>
-</nav>
+<h1>Hi, I’m Bogdan!</h1>
+<p class="lead">Playing Geometry Dash live on stream &amp; also other games. Kind of a rage quitter, too.</p>
 
-<header class="hero">
-  <div>
-    <div class="live"><span class="dot"></span> small streamer</div>
-    <h1>Hi, I’m Bogdan!</h1>
-    <p class="tag">Playing Geometry Dash live on stream &amp; also other games. Kind of a rage quitter, too.</p>
-    <a class="pill p" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Watch live</a>
-    <a class="pill b" href="/commands">Find commands</a>
-  </div>
-</header>
+<div class="panel">
+  <div class="ph"><span id="status">Offline</span><span class="badge" id="badge">Offline</span></div>
+  <div class="pb" style="padding-bottom:0"><p class="lead" id="substatus" style="margin-bottom:14px">Not streaming right now. Follow so you don’t miss the next one.</p></div>
+  <div class="player" id="live"><div class="loader" id="loader" role="status"><div class="ring"></div><span>Loading stream…</span></div></div>
+</div>
 
-<section>
-  <h2>What I play</h2>
-  <div class="games">
-    <span class="pill gd">Geometry Dash</span>
-    <span class="pill">Other games</span>
-    <span class="pill">Chill variety</span>
-    <span class="pill">Viewer picks</span>
-  </div>
-</section>
+<div class="panel">
+  <div class="ph">What I play</div>
+  <div class="pb tags"><span class="tag gd">Geometry Dash</span><span class="tag">Other games</span><span class="tag">Chill variety</span><span class="tag">Viewer picks</span></div>
+</div>
 
-<section>
-  <h2 id="status">Offline</h2>
-  <p class="sub" id="substatus">Not streaming right now. Follow so you don’t miss the next one.</p>
-  <div class="sk"><div class="player" id="live"></div></div>
-</section>
+<div class="panel">
+  <div class="ph">Chat commands</div>
+  <div class="pb">Type <b>!</b> commands in chat to talk to the bot. <a href="/commands">See the full list</a></div>
+</div>
 
 <footer>thanks for stopping by, see you in chat</footer>
 </div>
-
 <script>
 var CHANNEL = "bogdanthegdplayer";
 // Fallback used only when Twitch's status feed can't be reached on this host.
 var LIVE_FALLBACK = false;
 var parent = location.hostname || "localhost";
-
+var loader = document.getElementById("loader");
+function hideLoader(){ loader.classList.add("done"); }
 function setStatus(live){
   document.getElementById("status").textContent = live ? "I’m Live!" : "Offline";
+  var b = document.getElementById("badge");
+  b.textContent = live ? "Live" : "Offline";
+  b.className = "badge" + (live ? " live" : "");
   document.getElementById("substatus").textContent = live
     ? "Come say hi in chat, the stream is on right now."
     : "Not streaming right now. Follow so you don’t miss the next one.";
@@ -109,17 +97,18 @@ function plainFrame(){
   var f = document.createElement("iframe");
   f.src = "https://player.twitch.tv/?channel="+CHANNEL+"&parent="+encodeURIComponent(parent)+"&muted=true&autoplay=false";
   f.allowFullscreen = true; f.setAttribute("title","Twitch player");
+  f.onload = hideLoader;
   document.getElementById("live").appendChild(f);
 }
 setStatus(LIVE_FALLBACK);
-
 var s = document.createElement("script");
 s.src = "https://embed.twitch.tv/embed/v1.js";
 s.onload = function(){
   try {
     var p = new Twitch.Player("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", muted:true, autoplay:false});
-    p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); });
-    p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); });
+    p.addEventListener(Twitch.Player.READY, hideLoader);
+    p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); hideLoader(); });
+    p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); hideLoader(); });
   } catch(e){ plainFrame(); }
 };
 s.onerror = plainFrame;
