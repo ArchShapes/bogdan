@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bogdan · Twitch</title>
+<link rel="icon" href="/pfp.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +56,10 @@ dialog[open]{animation:pop .15s ease-out}
 .msg a{color:var(--blue2)}.msg .del{color:var(--soft);font-style:italic}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}}
 .player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
+.host{position:absolute;inset:0;visibility:hidden}.player.show .host{visibility:visible}
+.offcard{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--bar)}
+.player.off .offcard{display:flex}
+.offcard b{font-size:20px}.offcard span{color:var(--soft)}.offcard .btn{margin-top:8px}
 .player iframe{width:100%;height:100%;border:0;display:block}
 .loader{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--bar);color:var(--soft);font-size:14px;transition:opacity .25s}
 .loader.done{opacity:0;pointer-events:none}
@@ -79,7 +84,9 @@ dialog[open]{animation:pop .15s ease-out}
 <div class="panel">
   <div class="ph"><span id="status">Offline</span><span class="badge" id="badge">Offline</span></div>
   <div class="pb" style="padding-bottom:0"><p class="lead" id="substatus" style="margin-bottom:14px">Not streaming right now. Follow so you don’t miss the next one.</p></div>
-  <div class="player" id="live"><div class="loader" id="loader" role="status"><div class="ring"></div><span>Loading stream…</span></div></div>
+  <div class="player" id="player"><div class="host" id="live"></div>
+    <div class="offcard" id="offcard"><b>bogdanthegdplayer is offline.</b><span>Follow on Twitch so you don’t miss the next stream.</span><a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a></div>
+    <div class="loader" id="loader" role="status"><div class="ring"></div><span>Loading stream…</span></div></div>
 </div>
 
 <div class="panel">
@@ -112,7 +119,7 @@ var CHANNEL = "bogdanthegdplayer";
 // Fallback used only when Twitch's status feed can't be reached on this host.
 var LIVE_FALLBACK = false;
 var parent = location.hostname || "localhost";
-var loader = document.getElementById("loader");
+var loader = document.getElementById("loader"), pl = document.getElementById("player"), decided = false;
 function hideLoader(){ loader.classList.add("done"); }
 function setStatus(live){
   window.isLive = !!live;
@@ -128,7 +135,7 @@ function plainFrame(){
   var f = document.createElement("iframe");
   f.src = "https://player.twitch.tv/?channel="+CHANNEL+"&parent="+encodeURIComponent(parent)+"&muted=true&autoplay=false";
   f.allowFullscreen = true; f.setAttribute("title","Twitch player");
-  f.onload = hideLoader;
+  pl.classList.add("show"); f.onload = hideLoader;
   document.getElementById("live").appendChild(f);
 }
 setStatus(LIVE_FALLBACK);
@@ -138,10 +145,11 @@ s.onload = function(){
   try {
     var emb = new Twitch.Embed("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", layout:"video", theme:"dark", muted:true, autoplay:false});
     emb.addEventListener(Twitch.Embed.VIDEO_READY, function(){
-      hideLoader();
       var p = emb.getPlayer();
-      p.addEventListener(Twitch.Player.ONLINE, function(){ setStatus(true); });
-      p.addEventListener(Twitch.Player.OFFLINE, function(){ setStatus(false); });
+      // Twitch's own offline screen is light, so we show our dark card instead and only reveal the player when live.
+      p.addEventListener(Twitch.Player.ONLINE, function(){ decided = true; setStatus(true); pl.classList.remove("off"); pl.classList.add("show"); hideLoader(); });
+      p.addEventListener(Twitch.Player.OFFLINE, function(){ decided = true; setStatus(false); pl.classList.remove("show"); pl.classList.add("off"); hideLoader(); });
+      setTimeout(function(){ if (!decided){ pl.classList.add("show"); hideLoader(); } }, 5000);
     });
   } catch(e){ plainFrame(); }
 };
@@ -226,6 +234,23 @@ document.head.appendChild(s);
   if ("IntersectionObserver" in window){
     new IntersectionObserver(function(es, o){ if (es[0].isIntersecting){ start(); o.disconnect(); } }, {threshold:0.3}).observe(box);
   } else start();
+})();
+</script>
+<script>
+// Favicon: pfp.png cropped to a circle
+(function(){
+  var img = new Image();
+  img.onload = function(){
+    try {
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var x = c.getContext("2d"); x.beginPath(); x.arc(32, 32, 32, 0, Math.PI * 2); x.clip();
+      var s = Math.min(img.width, img.height);
+      x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
+      document.querySelectorAll('link[rel~="icon"]').forEach(function(l){ l.remove(); });
+      var l = document.createElement("link"); l.rel = "icon"; l.type = "image/png"; l.href = c.toDataURL("image/png"); document.head.appendChild(l);
+    } catch(e){}
+  };
+  img.src = "/pfp.png";
 })();
 </script>
 </body>
