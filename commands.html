@@ -4,56 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commands · Bogdan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fbf7ea;--ink:#25221d;--soft:#6b655a;--blue:#3b6cff;--pink:#ff5d8f;--yellow:#ffd93d;--green:#3ec28f;--card:#fffdf5;
-color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--green:#5fd8a9;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#1e1c19;--ink:#f1ead8;--soft:#a39b88;--card:#292622;--blue:#7b9bff;--pink:#ff7aa5;--green:#5fd8a9;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#16181c;--bar:#0f1114;--panel:#1f2227;--head:#262a30;--line:#31363e;--fg:#e8ebf0;--soft:#9aa3b0;--blue:#F8BFC7;--blue2:#fbd5da;--green:#2fbf71;--red:#ef5350;color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;font-size:19px;line-height:1.4;
-background-image:linear-gradient(transparent 31px,color-mix(in srgb,var(--blue) 16%,transparent) 32px);background-size:100% 32px}
-.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
-h1,h2{font-family:Caveat,"Patrick Hand",cursive;margin:0;line-height:1}
-.sk{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:var(--card);filter:url(#wob);padding:16px 20px}
-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:26px}
-.pill{display:inline-block;padding:4px 14px;border:2.5px solid var(--ink);border-radius:30px 8px 28px 8px;background:var(--yellow);color:#25221d;text-decoration:none;font-size:18px;transition:transform .15s}
-.pill:hover{transform:rotate(-3deg) scale(1.06)}
-.pill.b{background:var(--blue);color:#fff}
-h1{font-size:clamp(46px,9vw,76px);font-weight:700}
-.tag{font-size:21px;color:var(--soft);margin:10px 0 22px}
-.search{width:100%;font:inherit;padding:10px 16px;border:2.5px solid var(--ink);border-radius:24px 6px 24px 6px;background:var(--card);color:var(--ink);margin-bottom:26px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
-.cmd:nth-child(odd){transform:rotate(-.7deg)}.cmd:nth-child(even){transform:rotate(.7deg)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.name{font-family:Caveat,cursive;font-size:32px;font-weight:700;color:var(--blue)}
-.lvl{font-size:14px;padding:1px 10px;border:2px solid var(--ink);border-radius:20px 5px 20px 5px;background:var(--green);color:#25221d}
-.desc{margin:0}
-.empty{text-align:center;color:var(--soft);font-size:22px;padding:30px 0;display:none}
-footer{margin-top:50px;text-align:center;font-family:Caveat,cursive;font-size:26px;color:var(--soft)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 Lexend,system-ui,sans-serif}
+a{color:var(--blue2);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.top{background:var(--bar);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:1000px;margin:0 auto;padding:0 18px;height:56px;display:flex;align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--fg);margin-right:18px}
+.brand:hover{text-decoration:none}
+.logo{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--blue);display:grid;place-items:center;font-size:16px;font-weight:700;color:#2b1418;transition:transform .2s}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.brand:hover .logo{transform:rotate(-8deg) scale(1.08)}
+.top a.l{transition:color .15s,border-color .15s;color:var(--soft);padding:17px 12px;font-weight:600;border-bottom:2px solid transparent}
+.top a.l:hover,.top a.l.on{color:var(--fg);text-decoration:none;border-bottom-color:var(--blue)}
+.sp{flex:1}
+.btn{display:inline-block;background:var(--blue);color:#2b1418;font-weight:600;padding:8px 16px;border-radius:6px;border:0;font-size:15px;transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{background:var(--blue2);text-decoration:none;transform:translateY(-2px);box-shadow:0 4px 0 rgba(248,191,199,.35)}.btn:active{transform:translateY(0);box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.ghost:hover{background:var(--head)}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px calc(48px + env(safe-area-inset-bottom,0px))}
+h1{font-size:28px;font-weight:700;margin:0 0 4px}
+.lead{color:var(--soft);margin:0 0 24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:20px;overflow:hidden;transition:border-color .2s}.panel:hover{border-color:#4b525d}
+.ph{background:var(--head);border-bottom:1px solid var(--line);padding:12px 18px;font-weight:600;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pb{padding:18px}
+.badge{font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--soft)}
+.badge.live{background:rgba(47,191,113,.16);color:var(--green)}
+.badge.ok{background:rgba(248,191,199,.16);color:var(--blue2)}
+footer{color:var(--soft);font-size:14px;text-align:center;margin-top:30px}
+@media (max-width:560px){.top .btn{display:none}}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.search::placeholder{color:var(--soft)}
+.search:focus{border-color:var(--blue)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;background:var(--head);color:var(--soft);font-size:13px;font-weight:600;padding:11px 18px;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover,tbody tr:focus-visible{background:rgba(248,191,199,.09)}tbody tr:active{background:rgba(248,191,199,.18)}th[data-k]{cursor:pointer;user-select:none}th[data-k]:hover{color:var(--fg)}th[aria-sort=ascending]::after{content:" \25B2";font-size:10px}th[aria-sort=descending]::after{content:" \25BC";font-size:10px}#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--blue);color:#2b1418;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#toast.show{opacity:1;transform:translate(-50%,0)}
+.name{font:500 15px "Roboto Mono",monospace;color:var(--blue2);white-space:nowrap}
+.empty{padding:30px;text-align:center;color:var(--soft);display:none}
+@media (max-width:600px){th:nth-child(3),td:nth-child(3){display:none}td,th{padding:11px 12px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></svg>
-
+<header class="top"><div class="in">
+  <a class="brand" href="/"><span class="logo"><img src="/pfp.png" alt="" onerror="this.remove()">B</span>Bogdan</a>
+  <a class="l " href="/">Home</a><a class="l on" href="/commands">Commands</a>
+  <span class="sp"></span>
+  <a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
+</div></header>
 <div class="wrap">
-<nav>
-  <a class="pill" href="/">Back home</a>
-  <a class="pill b" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a>
-</nav>
-
 <h1>Chat commands</h1>
-
-<input class="search" id="q" type="search" placeholder="Search commands…" aria-label="Search commands">
-
-<div class="list" id="list"></div>
-<div class="empty" id="empty">No commands match that.</div>
-
+<p class="lead">Type any of these in chat. Everyone can use them. Click one to copy it.</p>
+<div class="bar"><input class="search" id="q" type="search" placeholder="Search commands…" aria-label="Search commands"><span class="badge ok" id="count"></span></div>
+<div class="panel">
+  <table><thead><tr><th data-k="0" tabindex="0">Command</th><th data-k="1" tabindex="0">Message</th><th>User level</th></tr></thead><tbody id="list"></tbody></table>
+  <div class="empty" id="empty">No commands match that.</div>
+</div>
+<div id="toast" role="status"></div>
 <footer>Not all commands are shown here.</footer>
 </div>
-
 <script>
 var CMDS = [
   ["!ai", "Use Artificial Intelligence in chat!"],
@@ -70,31 +84,45 @@ var CMDS = [
   ["!hardest", "Shows the hardest level Bogdan has beaten and how far he’s gotten on CraZy III."],
   ["!keyboard", "Tells you which keyboard Bogdan types and plays on."],
   ["!meow", "Makes the bot meow back at you."],
-  ["!specs", "Lists the parts inside Bogdan’s PC: graphics card, processor and memory."]
+  ["!specs", "Lists the parts inside Bogdan’s PC: graphics card, processor and memory."],
   ["!title", "See what the current title of the stream is."],
   ["!discordusername", "Find out Bogdan's Discord username."],
   ["!addup", "Add up one number every time, idk why XD"]
 ];
-var list = document.getElementById("list"), empty = document.getElementById("empty");
-function render(q){
-  q = (q||"").toLowerCase().trim();
-  list.innerHTML = "";
-  var n = 0;
-  CMDS.forEach(function(c){
-    if (q && (c[0]+" "+c[1]).toLowerCase().indexOf(q) < 0) return;
-    n++;
-    var d = document.createElement("div"); d.className = "sk cmd";
-    var top = document.createElement("div"); top.className = "top";
-    var nm = document.createElement("span"); nm.className = "name"; nm.textContent = c[0];
-    var lv = document.createElement("span"); lv.className = "lvl"; lv.textContent = "Everyone";
-    top.appendChild(nm); top.appendChild(lv);
-    var p = document.createElement("p"); p.className = "desc"; p.textContent = c[1];
-    d.appendChild(top); d.appendChild(p); list.appendChild(d);
-  });
-  empty.style.display = n ? "none" : "block";
+var list = document.getElementById("list"), empty = document.getElementById("empty"), count = document.getElementById("count");
+function cell(tr, cls, text){ var td = document.createElement("td"); if (cls){ var s = document.createElement("span"); s.className = cls; s.textContent = text; td.appendChild(s); } else td.textContent = text; tr.appendChild(td); }
+var query = "", sortKey = -1, sortDir = 1, toast = document.getElementById("toast"), tt;
+var ths = document.querySelectorAll("th[data-k]");
+function say(msg){ toast.textContent = msg; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(function(){ toast.classList.remove("show"); }, 1600); }
+function copyCmd(t){
+  function ok(){ say("Copied " + t); }
+  function fallback(){ var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch(e){ say("Couldn’t copy"); } a.remove(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
 }
-document.getElementById("q").addEventListener("input", function(e){ render(e.target.value); });
-render("");
+function render(){
+  var q = query.toLowerCase().trim();
+  var rows = CMDS.filter(function(c){ return !q || (c[0]+" "+c[1]).toLowerCase().indexOf(q) >= 0; });
+  if (sortKey >= 0) rows = rows.slice().sort(function(a,b){ return a[sortKey].localeCompare(b[sortKey]) * sortDir; });
+  list.innerHTML = "";
+  rows.forEach(function(c){
+    var tr = document.createElement("tr");
+    tr.tabIndex = 0; tr.title = "Click to copy " + c[0];
+    cell(tr, "name", c[0]); cell(tr, "", c[1]); cell(tr, "badge", "Everyone");
+    tr.addEventListener("click", function(){ copyCmd(c[0]); });
+    tr.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); copyCmd(c[0]); } });
+    list.appendChild(tr);
+  });
+  count.textContent = rows.length + (rows.length === 1 ? " command" : " commands");
+  empty.style.display = rows.length ? "none" : "block";
+  ths.forEach(function(th){ if (+th.dataset.k === sortKey) th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
+}
+function sortBy(k){ if (sortKey === k){ if (sortDir === 1) sortDir = -1; else { sortKey = -1; sortDir = 1; } } else { sortKey = k; sortDir = 1; } render(); }
+ths.forEach(function(th){ var k = +th.dataset.k; th.addEventListener("click", function(){ sortBy(k); }); th.addEventListener("keydown", function(e){ if (e.key === "Enter"){ sortBy(k); } }); });
+var qi = document.getElementById("q");
+qi.addEventListener("input", function(e){ query = e.target.value; render(); });
+document.addEventListener("keydown", function(e){ if (e.key === "/" && document.activeElement !== qi){ e.preventDefault(); qi.focus(); } });
+qi.placeholder = "Search commands… (press / to focus)";
+render();
 </script>
 </body>
 </html>
