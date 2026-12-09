@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commands · Bogdan</title>
+<link rel="icon" href="/pfp.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +169,23 @@ document.head.appendChild(ps);
   yes.addEventListener("click", function(){ window.open(DONATE, "_blank", "noopener"); dlg.close(); });
   no.addEventListener("click", function(){ dlg.close(); });
   dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+})();
+</script>
+<script>
+// Favicon: pfp.png cropped to a circle
+(function(){
+  var img = new Image();
+  img.onload = function(){
+    try {
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var x = c.getContext("2d"); x.beginPath(); x.arc(32, 32, 32, 0, Math.PI * 2); x.clip();
+      var s = Math.min(img.width, img.height);
+      x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
+      document.querySelectorAll('link[rel~="icon"]').forEach(function(l){ l.remove(); });
+      var l = document.createElement("link"); l.rel = "icon"; l.type = "image/png"; l.href = c.toDataURL("image/png"); document.head.appendChild(l);
+    } catch(e){}
+  };
+  img.src = "/pfp.png";
 })();
 </script>
 </body>
