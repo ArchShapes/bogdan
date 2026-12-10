@@ -55,7 +55,6 @@ dialog[open]{animation:pop .15s ease-out}
 .msg .u{font-weight:700}
 .msg a{color:var(--blue2)}.msg .del{color:var(--soft)}.msg .mention{font-weight:700}
 .msg.notice{border-left:3px solid #9147ff;background:rgba(145,71,255,.14);padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;font-weight:600}
-.lead-badge{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:5px}.lead-badge svg{width:100%;height:100%;display:block}
 .hint{color:var(--soft);font-weight:400;margin-left:6px}
 .info{display:none;padding:16px 18px 18px;border-top:1px solid var(--line)}.info.show{display:block}
 .ititle{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 4px;word-break:break-word}
@@ -254,10 +253,9 @@ checkLive();
   var BASE = "https://static-cdn.jtvnw.net/badges/v1/";
   var BADGES = {
     mod: ["3267646d-33f0-4b17-b3df-f923a41db1d0", "Moderator"],
-    lead: ["3267646d-33f0-4b17-b3df-f923a41db1d0", "Lead Moderator"],
+    lead: ["0822047b-65e0-46f2-94a9-d1091d685d33", "Lead Moderator"],
     bot: ["3ffa9565-c35b-4cad-800b-041e60659cf2", "Chat Bot"]
   };
-  var LEAD_SVG = '<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="18" height="18" rx="3" fill="#00ad03"/><path d="M4 14.2 11.6 6.6M9.2 5.4l3.4 3.4M3.6 14.4l1.8-1.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13.6 1.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill="#ffd54a" stroke="#00ad03" stroke-width=".6"/></svg>';
   var HAS = {
     aoaoao82: ["mod"],
     Zolgomoth: ["mod"],
@@ -373,11 +371,6 @@ checkLive();
       return m;
     }
     (HAS[user] || []).forEach(function(k){
-      if (k === "lead"){
-        var lb = document.createElement("span"); lb.className = "lead-badge"; lb.title = "Lead Moderator";
-        lb.setAttribute("role", "img"); lb.setAttribute("aria-label", "Lead Moderator"); lb.innerHTML = LEAD_SVG;
-        m.appendChild(lb); return;
-      }
       var id = BADGES[k][0], img = document.createElement("img");
       img.src = BASE + id + "/1"; img.srcset = BASE + id + "/1 1x, " + BASE + id + "/2 2x, " + BASE + id + "/3 4x";
       img.alt = BADGES[k][1]; img.title = BADGES[k][1]; img.referrerPolicy = "no-referrer";
