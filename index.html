@@ -159,7 +159,6 @@ function setStatus(live){
     ? "Come say hi in chat, the stream is on right now."
     : "Not streaming right now. Follow so you don’t miss the next one.";
   document.getElementById("info").classList.toggle("show", !!live);
-  if (live) loadInfo(); else clearTimeout(infoTimer);
   if (window.onLiveChange) window.onLiveChange(!!live);
 }
 function renderInfo(d){
@@ -171,55 +170,75 @@ function renderInfo(d){
   (d.tags || []).forEach(function(n){ var x = document.createElement("span"); x.className = "tag"; x.textContent = n; g.appendChild(x); });
   g.style.display = (d.tags && d.tags.length) ? "" : "none";
 }
-// Title / category / tags come from Twitch's public GQL feed; if that is blocked we fall back to decapi (title + category only).
-function loadInfo(){
-  clearTimeout(infoTimer);
-  if (!window.isLive) return;
-  var done = function(d){ if (d) renderInfo(d); infoTimer = setTimeout(loadInfo, 60000); };
-  fetch("https://gql.twitch.tv/gql", {method:"POST", headers:{"Client-Id":"kimne78kx3ncx6brgo4mv6wki5h1ko"},
-    body: JSON.stringify({query:'query{user(login:"'+CHANNEL+'"){stream{title game{displayName} freeformTags{name}}}}'})})
-  .then(function(r){ return r.json(); })
-  .then(function(j){
-    var st = j && j.data && j.data.user && j.data.user.stream; if (!st) throw new Error("no stream");
-    return {title: st.title, game: st.game && st.game.displayName, tags: (st.freeformTags || []).map(function(x){ return x.name; })};
-  })
-  .catch(function(){
-    return Promise.all([
-      fetch("https://decapi.me/twitch/title/"+CHANNEL).then(function(r){ return r.text(); }),
-      fetch("https://decapi.me/twitch/game/"+CHANNEL).then(function(r){ return r.text(); })
-    ]).then(function(a){ return {title:a[0], game:a[1], tags:[]}; });
-  })
-  .then(done, function(){ done(null); });
-}
-function plainFrame(){
+// Live status is checked on our own first (Twitch's public GQL feed, then decapi), so an offline channel never loads
+// the Twitch player at all. The player is only mounted when the channel is actually live.
+function mountPlayer(){
+  if (document.querySelector("#live iframe")) return;
   var f = document.createElement("iframe");
   f.src = "https://player.twitch.tv/?channel="+CHANNEL+"&parent="+encodeURIComponent(parent)+"&muted=true&autoplay=false";
   f.allowFullscreen = true; f.setAttribute("title","Twitch player");
-  pl.classList.add("show"); f.onload = hideLoader; setTimeout(hideLoader, 3000);
+  f.onload = hideLoader; setTimeout(hideLoader, 3000);
   document.getElementById("live").appendChild(f);
 }
-setStatus(LIVE_FALLBACK);
-// Watchdog: never leave the spinner up. If Twitch hasn't told us live/offline in time, reveal the player anyway.
-setTimeout(function(){
-  if (decided) return;
-  if (!document.querySelector("#live iframe")) plainFrame();   // embed script never produced a player
-  pl.classList.add("show"); hideLoader();
-}, 6000);
-var s = document.createElement("script");
-s.src = "https://embed.twitch.tv/embed/v1.js";
-s.onload = function(){
-  try {
-    var emb = new Twitch.Embed("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", layout:"video", theme:"dark", muted:true, autoplay:false});
-    emb.addEventListener(Twitch.Embed.VIDEO_READY, function(){
-      var p = emb.getPlayer();
-      // Twitch's own offline screen is light, so we show our dark card instead and only reveal the player when live.
-      p.addEventListener(Twitch.Player.ONLINE, function(){ decided = true; setStatus(true); pl.classList.remove("off"); pl.classList.add("show"); hideLoader(); });
-      p.addEventListener(Twitch.Player.OFFLINE, function(){ decided = true; setStatus(false); pl.classList.remove("show"); pl.classList.add("off"); hideLoader(); });
+function unmountPlayer(){ var f = document.querySelector("#live iframe"); if (f) f.remove(); }
+function showOffline(){
+  decided = true; setStatus(false); unmountPlayer();
+  pl.classList.remove("show"); pl.classList.add("off"); hideLoader();
+}
+function showLive(d){
+  decided = true; setStatus(true); mountPlayer();
+  pl.classList.remove("off"); pl.classList.add("show");
+  if (d) renderInfo(d);
+}
+function checkLive(){
+  clearTimeout(infoTimer);
+  var again = function(){ infoTimer = setTimeout(checkLive, 60000); };
+  fetch("https://gql.twitch.tv/gql", {method:"POST", headers:{"Client-Id":"kimne78kx3ncx6brgo4mv6wki5h1ko"},
+    body: JSON.stringify({query:'query{user(login:"'+CHANNEL+'"){stream{id title game{displayName} freeformTags{name}}}}'})})
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+    if (!j || !j.data || !j.data.user) throw new Error("bad gql");
+    var st = j.data.user.stream;
+    if (!st){ showOffline(); return; }
+    showLive({title: st.title, game: st.game && st.game.displayName, tags: (st.freeformTags || []).map(function(x){ return x.name; })});
+  })
+  .catch(function(){
+    // GQL blocked: decapi's uptime endpoint says "<channel> is offline" when not live
+    return fetch("https://decapi.me/twitch/uptime/"+CHANNEL).then(function(r){ return r.text(); }).then(function(t){
+      if (/offline/i.test(t)){ showOffline(); return; }
+      if (/error|not found|invalid/i.test(t)) throw new Error("bad decapi");
+      return Promise.all([
+        fetch("https://decapi.me/twitch/title/"+CHANNEL).then(function(r){ return r.text(); }),
+        fetch("https://decapi.me/twitch/game/"+CHANNEL).then(function(r){ return r.text(); })
+      ]).then(function(a){ showLive({title:a[0], game:a[1], tags:[]}); }, function(){ showLive(null); });
     });
-  } catch(e){ plainFrame(); }
-};
-s.onerror = plainFrame;
-document.head.appendChild(s);
+  })
+  .then(again, function(){
+    // Neither feed reachable: last resort, ask the Twitch embed itself
+    if (!decided) embedFallback();
+    again();
+  });
+}
+function embedFallback(){
+  var s = document.createElement("script");
+  s.src = "https://embed.twitch.tv/embed/v1.js";
+  s.onload = function(){
+    try {
+      var emb = new Twitch.Embed("live", {channel:CHANNEL, parent:[parent], width:"100%", height:"100%", layout:"video", theme:"dark", muted:true, autoplay:false});
+      emb.addEventListener(Twitch.Embed.VIDEO_READY, function(){
+        var p = emb.getPlayer();
+        p.addEventListener(Twitch.Player.ONLINE, function(){ decided = true; setStatus(true); pl.classList.remove("off"); pl.classList.add("show"); hideLoader(); });
+        p.addEventListener(Twitch.Player.OFFLINE, function(){ decided = true; setStatus(false); pl.classList.remove("show"); pl.classList.add("off"); hideLoader(); });
+      });
+    } catch(e){ mountPlayer(); pl.classList.add("show"); }
+  };
+  s.onerror = function(){ mountPlayer(); pl.classList.add("show"); };
+  document.head.appendChild(s);
+}
+setStatus(LIVE_FALLBACK);
+// Watchdog: never leave the spinner up forever.
+setTimeout(function(){ if (!decided) hideLoader(); }, 6000);
+checkLive();
 </script>
 <script>
 (function(){
