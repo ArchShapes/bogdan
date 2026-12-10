@@ -57,11 +57,6 @@ dialog[open]{animation:pop .15s ease-out}
 .msg.notice{border-left:3px solid #9147ff;background:rgba(145,71,255,.14);padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;font-weight:600}
 .lead-badge{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:5px}.lead-badge svg{width:100%;height:100%;display:block}
 .hint{color:var(--soft);font-weight:400;margin-left:6px}
-.t-live{display:none}.panel.islive .t-live{display:inline}.panel.islive .t-ex{display:none}
-.panel.islive .chatbox{display:none}
-.realchat{display:none}.panel.islive .realchat{display:block}
-.realchat iframe{width:100%;height:440px;border:0;display:block;background:var(--bg)}
-.joinrow{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .info{display:none;padding:16px 18px 18px;border-top:1px solid var(--line)}.info.show{display:block}
 .ititle{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 4px;word-break:break-word}
 .icat{color:var(--soft);margin:0 0 12px}.icat b{color:var(--blue2);font-weight:600}
@@ -132,12 +127,8 @@ dialog[open]{animation:pop .15s ease-out}
 </div>
 
 <div class="panel" id="chatPanel">
-  <div class="ph"><span><span class="t-ex">Example Chat<span class="hint">(yea)</span></span><span class="t-live">Live Chat</span></span><span class="badge live t-live">Live</span></div>
+  <div class="ph">Example Chat<span class="hint">(yea)</span></div>
   <div class="chatbox" id="chat" role="log" aria-label="Example Chat" aria-live="off"></div>
-  <div class="realchat" id="realChat">
-    <div id="rcHost"></div>
-    <div class="joinrow"><a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Join Chat</a></div>
-  </div>
 </div>
 
 <footer>thanks for stopping by, see you in chat</footer>
@@ -159,7 +150,6 @@ function setStatus(live){
     ? "Come say hi in chat, the stream is on right now."
     : "Not streaming right now. Follow so you don’t miss the next one.";
   document.getElementById("info").classList.toggle("show", !!live);
-  if (window.onLiveChange) window.onLiveChange(!!live);
 }
 function renderInfo(d){
   var t = document.getElementById("iTitle"), g = document.getElementById("iTags");
@@ -434,24 +424,6 @@ checkLive();
     new IntersectionObserver(function(es, o){ if (es[0].isIntersecting){ start(); o.disconnect(); } }, {threshold:0.3}).observe(box);
   } else start();
 
-  // Live: swap the scripted Example Chat for the real Twitch chat (+ Join Chat button). Offline: back to the example.
-  var rcDone = false;
-  window.onLiveChange = function(live){
-    document.getElementById("chatPanel").classList.toggle("islive", live);
-    if (live){
-      paused = true; clearTimeout(timer);
-      if (!rcDone){
-        rcDone = true;
-        var f = document.createElement("iframe");
-        f.src = "https://www.twitch.tv/embed/" + CHANNEL + "/chat?parent=" + encodeURIComponent(parent) + "&darkpopout";
-        f.title = "Live Twitch chat"; f.loading = "lazy";
-        document.getElementById("rcHost").appendChild(f);
-      }
-    } else if (paused){
-      paused = false; if (started) step();
-    }
-  };
-  window.onLiveChange(!!window.isLive);
 })();
 </script>
 <script>
