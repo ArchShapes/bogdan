@@ -55,6 +55,16 @@ dialog[open]{animation:pop .15s ease-out}
 .msg .u{font-weight:700}
 .msg a{color:var(--blue2)}.msg .del{color:var(--soft)}.msg .mention{font-weight:700}
 .msg.notice{border-left:3px solid #9147ff;background:rgba(145,71,255,.14);padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;font-weight:600}
+.lead-badge{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:5px}.lead-badge svg{width:100%;height:100%;display:block}
+.hint{color:var(--soft);font-weight:400;margin-left:6px}
+.t-live{display:none}.panel.islive .t-live{display:inline}.panel.islive .t-ex{display:none}
+.panel.islive .chatbox{display:none}
+.realchat{display:none}.panel.islive .realchat{display:block}
+.realchat iframe{width:100%;height:440px;border:0;display:block;background:var(--bg)}
+.joinrow{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:center}
+.info{display:none;padding:16px 18px 18px;border-top:1px solid var(--line)}.info.show{display:block}
+.ititle{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 4px;word-break:break-word}
+.icat{color:var(--soft);margin:0 0 12px}.icat b{color:var(--blue2);font-weight:600}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}}
 .player{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .host{position:absolute;inset:0;visibility:hidden}.player.show .host{visibility:visible}
@@ -88,6 +98,11 @@ dialog[open]{animation:pop .15s ease-out}
   <div class="player" id="player"><div class="host" id="live"></div>
     <div class="offcard" id="offcard"><b>bogdanthegdplayer is offline.</b><span>Follow on Twitch so you don’t miss the next stream.</span><a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Follow on Twitch</a></div>
     <div class="loader" id="loader" role="status"><div class="ring"></div><span>Loading stream…</span></div></div>
+  <div class="info" id="info">
+    <p class="ititle" id="iTitle"></p>
+    <p class="icat" id="iCatRow">Category: <b id="iCat"></b></p>
+    <div class="tags" id="iTags"></div>
+  </div>
 </div>
 
 <div class="panel">
@@ -116,9 +131,13 @@ dialog[open]{animation:pop .15s ease-out}
   <div class="pb">Type <b>!</b> commands in chat to talk to the bot. <a href="/commands">See the full list</a></div>
 </div>
 
-<div class="panel">
-  <div class="ph">Example Chat</div>
+<div class="panel" id="chatPanel">
+  <div class="ph"><span><span class="t-ex">Example Chat<span class="hint">(yea)</span></span><span class="t-live">Live Chat</span></span><span class="badge live t-live">Live</span></div>
   <div class="chatbox" id="chat" role="log" aria-label="Example Chat" aria-live="off"></div>
+  <div class="realchat" id="realChat">
+    <div id="rcHost"></div>
+    <div class="joinrow"><a class="btn" href="https://www.twitch.tv/bogdanthegdplayer" target="_blank" rel="noopener">Join Chat</a></div>
+  </div>
 </div>
 
 <footer>thanks for stopping by, see you in chat</footer>
@@ -128,7 +147,7 @@ var CHANNEL = "bogdanthegdplayer";
 // Fallback used only when Twitch's status feed can't be reached on this host.
 var LIVE_FALLBACK = false;
 var parent = location.hostname || "localhost";
-var loader = document.getElementById("loader"), pl = document.getElementById("player"), decided = false;
+var loader = document.getElementById("loader"), pl = document.getElementById("player"), decided = false, infoTimer = null;
 function hideLoader(){ loader.classList.add("done"); }
 function setStatus(live){
   window.isLive = !!live;
@@ -139,6 +158,38 @@ function setStatus(live){
   document.getElementById("substatus").textContent = live
     ? "Come say hi in chat, the stream is on right now."
     : "Not streaming right now. Follow so you don’t miss the next one.";
+  document.getElementById("info").classList.toggle("show", !!live);
+  if (live) loadInfo(); else clearTimeout(infoTimer);
+  if (window.onLiveChange) window.onLiveChange(!!live);
+}
+function renderInfo(d){
+  var t = document.getElementById("iTitle"), g = document.getElementById("iTags");
+  t.textContent = d.title || ""; t.style.display = d.title ? "" : "none";
+  document.getElementById("iCat").textContent = d.game || "";
+  document.getElementById("iCatRow").style.display = d.game ? "" : "none";
+  g.textContent = "";
+  (d.tags || []).forEach(function(n){ var x = document.createElement("span"); x.className = "tag"; x.textContent = n; g.appendChild(x); });
+  g.style.display = (d.tags && d.tags.length) ? "" : "none";
+}
+// Title / category / tags come from Twitch's public GQL feed; if that is blocked we fall back to decapi (title + category only).
+function loadInfo(){
+  clearTimeout(infoTimer);
+  if (!window.isLive) return;
+  var done = function(d){ if (d) renderInfo(d); infoTimer = setTimeout(loadInfo, 60000); };
+  fetch("https://gql.twitch.tv/gql", {method:"POST", headers:{"Client-Id":"kimne78kx3ncx6brgo4mv6wki5h1ko"},
+    body: JSON.stringify({query:'query{user(login:"'+CHANNEL+'"){stream{title game{displayName} freeformTags{name}}}}'})})
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+    var st = j && j.data && j.data.user && j.data.user.stream; if (!st) throw new Error("no stream");
+    return {title: st.title, game: st.game && st.game.displayName, tags: (st.freeformTags || []).map(function(x){ return x.name; })};
+  })
+  .catch(function(){
+    return Promise.all([
+      fetch("https://decapi.me/twitch/title/"+CHANNEL).then(function(r){ return r.text(); }),
+      fetch("https://decapi.me/twitch/game/"+CHANNEL).then(function(r){ return r.text(); })
+    ]).then(function(a){ return {title:a[0], game:a[1], tags:[]}; });
+  })
+  .then(done, function(){ done(null); });
 }
 function plainFrame(){
   var f = document.createElement("iframe");
@@ -197,6 +248,7 @@ document.head.appendChild(s);
     lead: ["3267646d-33f0-4b17-b3df-f923a41db1d0", "Lead Moderator"],
     bot: ["3ffa9565-c35b-4cad-800b-041e60659cf2", "Chat Bot"]
   };
+  var LEAD_SVG = '<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="18" height="18" rx="3" fill="#00ad03"/><path d="M4 14.2 11.6 6.6M9.2 5.4l3.4 3.4M3.6 14.4l1.8-1.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13.6 1.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill="#ffd54a" stroke="#00ad03" stroke-width=".6"/></svg>';
   var HAS = {
     aoaoao82: ["mod"],
     Zolgomoth: ["mod"],
@@ -213,32 +265,32 @@ document.head.appendChild(s);
     bjoeuiii_: "#ff6fb0",
     Nightbot: "#b48cff",
     NOAoas: "#00c8ff",
-    mochi_beans: "#ff7eb6",
-    lilkrabby: "#ff5a4d",
-    dashmaster77: "#5be37d",
-    pixelpenguin: "#4fd1ff",
-    tofu_enjoyer: "#f2d16b",
-    nova_gd: "#9b7bff",
-    cheesecake88: "#ff9e3d",
-    ghostly_jim: "#8fd3c5",
-    sweetcorn_: "#e8e04a",
-    gdfanboy2009: "#ff6bd5",
-    xX_rayzor_Xx: "#6aa9ff",
-    jeff_the_gd: "#c4a1ff"
+    voltrix: "#ff7eb6",
+    lumenn: "#ff5a4d",
+    oxidize: "#5be37d",
+    kaidroid: "#4fd1ff",
+    zenthic: "#f2d16b",
+    nyxal: "#9b7bff",
+    dashpulse: "#ff9e3d",
+    auralis: "#8fd3c5",
+    vexorial: "#e8e04a",
+    spectro: "#ff6bd5",
+    tidalgd: "#6aa9ff",
+    crimsonwave: "#c4a1ff"
   };
 
   // [user, message, mode]
   // mode: "spam" = fast copy-paste burst, "fast" = rapid raid reaction from incoming viewers, omitted = normal typing.
   // Message delay is calculated dynamically from character length so longer replies take realistic typing time.
   var SCRIPT = [
-    ["aoaoao82", "damn"],
-    ["ilovegdandroblox", "fym dog \ud83d\ude2d"],
+    ["aoaoao82", "dog"],
+    ["ilovegdandroblox", "fym dog"],
     ["good_morning_everyone", "good morning", "spam"],
     ["good_morning_everyone", "good morning everyone", "spam"],
     ["dudedoesswords", "who is this guy"],
     ["good_morning_everyone", "GOOD MORNING EVERYONE", "spam"],
     ["good_morning_everyone", "goood morninggg everyone", "spam"],
-    ["ilovegdandroblox", "bro is spamming lmao"],
+    ["ilovegdandroblox", "stop spamming dawg"],
     ["good_morning_everyone", "good morning everyone!!", "spam"],
     ["Zolgomoth", "@good_morning_everyone Stop spamming, we get it!"],
     ["good_morning_everyone", "GOOD MORNING CHAT good morning", "spam"],
@@ -261,32 +313,31 @@ document.head.appendChild(s);
     ["dudedoesswords", "same honestly"],
     ["aoaoao82", "bye"],
     ["bjoeuiii_", "bye lol"],
-    // ---- Raid from NOAoas (Lead Moderator)
-    ["NOAoas", "chat we are raiding bogdan, go say hi and be nice"],
+    // ---- Raid from NOAoas (Lead Moderator): the notice drops first, then NOAoas reacts
     ["__raid__", "52 raiders from NOAoas have joined!"],
-    ["mochi_beans", "W RAIDDD YOO", "fast"],
-    ["lilkrabby", "RAIDDDD", "fast"],
-    ["dashmaster77", "W RAID", "fast"],
-    ["pixelpenguin", "YOOOO RAID", "fast"],
-    ["tofu_enjoyer", "RAIDDDDDD", "fast"],
-    ["nova_gd", "W RAIDDD", "fast"],
-    ["cheesecake88", "LETS GOOOO RAID", "fast"],
-    ["ghostly_jim", "W NOAoas", "fast"],
-    ["sweetcorn_", "RAID RAID RAID", "fast"],
-    ["gdfanboy2009", "YO W RAIDDDD", "fast"],
-    ["xX_rayzor_Xx", "RAIDDDDDDD", "fast"],
-    ["mochi_beans", "hi bogdan!!", "fast"],
-    ["lilkrabby", "W RAID YOOOO", "fast"],
-    ["jeff_the_gd", "first time here, hi", "fast"],
-    ["nova_gd", "YOOOO", "fast"],
-    ["pixelpenguin", "W RAIDDDD YOO", "fast"],
-    ["dashmaster77", "HIII", "fast"],
+    ["NOAoas", "RAIDDD", "fast"],
+    ["voltrix", "raid", "fast"],
+    ["lumenn", "w raid", "fast"],
+    ["oxidize", "yooo raid", "fast"],
+    ["kaidroid", "RAIDD", "fast"],
+    ["zenthic", "lets gooo", "fast"],
+    ["nyxal", "hi bogdan", "fast"],
+    ["dashpulse", "w noaoas", "fast"],
+    ["auralis", "raid raid raid", "fast"],
+    ["vexorial", "yo what level is this", "fast"],
+    ["spectro", "w raid", "fast"],
+    ["tidalgd", "hi chat", "fast"],
+    ["voltrix", "bogdan whats up", "fast"],
+    ["crimsonwave", "first time here, hi", "fast"],
+    ["lumenn", "raiddd", "fast"],
+    ["oxidize", "this level looks hard", "fast"],
+    ["kaidroid", "hii", "fast"],
     ["aoaoao82", "welcome raiders!! type !commands to see what the bot can do"],
-    ["tofu_enjoyer", "W STREAMER", "fast"],
-    ["cheesecake88", "RAIDDDD", "fast"],
+    ["zenthic", "w streamer", "fast"],
+    ["nyxal", "RAID", "fast"],
     ["NOAoas", "have fun guys, bogdan is a good one"],
-    ["sweetcorn_", "W RAIDDD", "fast"],
-    ["gdfanboy2009", "hi chat", "fast"]
+    ["dashpulse", "w raid", "fast"],
+    ["auralis", "hi chat", "fast"]
   ];
 
   function rnd(a, b){ return a + Math.random() * (b - a); }
@@ -295,12 +346,12 @@ document.head.appendChild(s);
   // rather than appearing in 1 second.
   function delayFor(row){
     var u = row[0], len = row[1].length, mode = row[2];
-    if (u === "Nightbot") return 850;
-    if (u === "__raid__") return 1400;
-    if (mode === "fast") return Math.round(240 + len * 26 + rnd(0, 220));
-    if (mode === "spam") return Math.round(520 + len * 36 + rnd(0, 140));
-    // Normal human reaction + ~105ms per character (e.g., 4 chars ≈ 1.5s, 35 chars ≈ 4.8s, 60+ chars ≈ 7.2s)
-    return Math.round(Math.min(7500, 1050 + len * 105 + rnd(0, 450)));
+    if (u === "Nightbot") return 1300;
+    if (u === "__raid__") return 2400;
+    if (mode === "fast") return Math.round(520 + len * 45 + rnd(0, 420));
+    if (mode === "spam") return Math.round(800 + len * 50 + rnd(0, 250));
+    // Normal human reaction + ~150ms per character, so longer messages take longer to "type"
+    return Math.round(Math.min(10500, 1700 + len * 150 + rnd(0, 800)));
   }
 
   var LAST_SPAM = -1;
@@ -313,6 +364,11 @@ document.head.appendChild(s);
       return m;
     }
     (HAS[user] || []).forEach(function(k){
+      if (k === "lead"){
+        var lb = document.createElement("span"); lb.className = "lead-badge"; lb.title = "Lead Moderator";
+        lb.setAttribute("role", "img"); lb.setAttribute("aria-label", "Lead Moderator"); lb.innerHTML = LEAD_SVG;
+        m.appendChild(lb); return;
+      }
       var id = BADGES[k][0], img = document.createElement("img");
       img.src = BASE + id + "/1"; img.srcset = BASE + id + "/1 1x, " + BASE + id + "/2 2x, " + BASE + id + "/3 4x";
       img.alt = BADGES[k][1]; img.title = BADGES[k][1]; img.referrerPolicy = "no-referrer";
@@ -334,29 +390,49 @@ document.head.appendChild(s);
     return c;
   }
 
-  var spam = [];
-  function step(i){
-    if (i >= SCRIPT.length) return;
-    setTimeout(function(){
+  var spam = [], idx = 0, timer = null, started = false, paused = false;
+  function step(){
+    if (paused || idx >= SCRIPT.length) return;
+    var i = idx;
+    timer = setTimeout(function(){
+      if (paused) return;
       var row = SCRIPT[i], c = add(row[0], row[1]);
       if (row[0] === "good_morning_everyone"){
         spam.push(c);
         if (i === LAST_SPAM){
           var batch = spam; spam = [];
           batch.forEach(function(el){
-            setTimeout(function(){ el.textContent = ": "; var d = document.createElement("span"); d.className = "del"; d.textContent = "message deleted by a moderator."; el.appendChild(d); }, 1800);
+            setTimeout(function(){ el.textContent = ": "; var d = document.createElement("span"); d.className = "del"; d.textContent = "message deleted by a moderator."; el.appendChild(d); }, 2400);
           });
         }
       }
-      step(i + 1);
+      idx = i + 1; step();
     }, delayFor(SCRIPT[i]));
   }
 
-  var started = false;
-  function start(){ if (started) return; started = true; step(0); }
+  function start(){ if (started) return; started = true; step(); }
   if ("IntersectionObserver" in window){
     new IntersectionObserver(function(es, o){ if (es[0].isIntersecting){ start(); o.disconnect(); } }, {threshold:0.3}).observe(box);
   } else start();
+
+  // Live: swap the scripted Example Chat for the real Twitch chat (+ Join Chat button). Offline: back to the example.
+  var rcDone = false;
+  window.onLiveChange = function(live){
+    document.getElementById("chatPanel").classList.toggle("islive", live);
+    if (live){
+      paused = true; clearTimeout(timer);
+      if (!rcDone){
+        rcDone = true;
+        var f = document.createElement("iframe");
+        f.src = "https://www.twitch.tv/embed/" + CHANNEL + "/chat?parent=" + encodeURIComponent(parent) + "&darkpopout";
+        f.title = "Live Twitch chat"; f.loading = "lazy";
+        document.getElementById("rcHost").appendChild(f);
+      }
+    } else if (paused){
+      paused = false; if (started) step();
+    }
+  };
+  window.onLiveChange(!!window.isLive);
 })();
 </script>
 <script>
